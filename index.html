@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Crafting Study</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #64748b;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+        
+        body {
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .card {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+        
+        h1 {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+        
+        h2 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+        
+        h3 {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+        
+        p {
+            margin-bottom: 16px;
+            color: var(--text-light);
+        }
+        
+        .instruction-box {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary);
+            padding: 16px 20px;
+            margin: 24px 0;
+            border-radius: 4px;
+        }
+        
+        .instruction-box p {
+            color: var(--text);
+            margin: 0;
+            font-weight: 500;
+        }
+        
+        .task-grid {
+            display: grid;
+            gap: 16px;
+            margin: 24px 0;
+        }
+        
+        .task-card {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        
+        .task-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .task-card.selected {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+        
+        .task-card.assigned {
+            border-color: var(--warning);
+            background: #fffbeb;
+        }
+        
+        .task-card input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+        
+        .task-title {
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        
+        .task-description {
+            color: var(--text-light);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .task-meta {
+            display: flex;
+            gap: 16px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            font-size: 13px;
+            color: var(--text-light);
+        }
+        
+        .button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 16px;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+        
+        .button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+        
+        .button:disabled {
+            background: var(--secondary);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .button-secondary {
+            background: transparent;
+            border: 2px solid var(--border);
+            color: var(--text);
+        }
+        
+        .button-secondary:hover {
+            background: var(--background);
+            border-color: var(--primary);
+            box-shadow: none;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 16px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.6;
+            resize: vertical;
+            transition: border-color 0.2s ease;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .prompt-questions {
+            background: var(--background);
+            padding: 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+        }
+        
+        .prompt-questions ul {
+            margin-left: 20px;
+            color: var(--text-light);
+        }
+        
+        .prompt-questions li {
+            margin: 8px 0;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            border: 3px solid var(--border);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .ai-feedback {
+            background: #f0fdf4;
+            border: 2px solid #10b981;
+            border-radius: 8px;
+            padding: 24px;
+            margin: 24px 0;
+        }
+        
+        .ai-feedback h3 {
+            color: #059669;
+            margin-bottom: 12px;
+        }
+        
+        .ai-feedback-content {
+            color: var(--text);
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+        
+        .progress-bar {
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            margin-bottom: 32px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+        
+        .upwork-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #14a800;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            margin: 16px 0;
+        }
+        
+        .upwork-link:hover {
+            background: #108a00;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(20, 168, 0, 0.3);
+        }
+        
+        .condition-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--background);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 12px;
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--text-light);
+            margin-bottom: 16px;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        
+        .completion-icon {
+            font-size: 64px;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        
+        .code-box {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 18px;
+            text-align: center;
+            letter-spacing: 2px;
+            margin: 24px 0;
+            border: 2px solid #334155;
+        }
+        
+        .checkbox-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin: 24px 0;
+            padding: 16px;
+            background: var(--background);
+            border-radius: 8px;
+        }
+        
+        .checkbox-container input[type="checkbox"] {
+            margin-top: 4px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .checkbox-container label {
+            flex: 1;
+            cursor: pointer;
+            color: var(--text);
+            line-height: 1.5;
+        }
+        
+        .error-message {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 16px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Welcome Page -->
+        <div id="page-welcome" class="page active">
+            <div class="card">
+                <h1>Welcome to the Job Crafting Study</h1>
+                <p>Thank you for participating in this research study. This study examines how people approach and plan for freelance work tasks.</p>
+                
+                <h3>What you'll do:</h3>
+                <ul style="margin-left: 24px; color: var(--text-light); margin-bottom: 20px;">
+                    <li>Review freelance job postings from Upwork</li>
+                    <li>Engage with task planning activities</li>
+                    <li>Complete a brief reflection</li>
+                </ul>
+                
+                <p><strong>Time required:</strong> Approximately 10-15 minutes</p>
+                
+                <h3 style="margin-top: 32px;">Informed Consent</h3>
+                <p>Your participation is voluntary and your responses will be kept confidential. You may withdraw at any time without penalty.</p>
+                
+                <div class="checkbox-container">
+                    <input type="checkbox" id="consent-check">
+                    <label for="consent-check">I have read and understood the information above, and I consent to participate in this study.</label>
+                </div>
+                
+                <button class="button" id="btn-start" disabled>Begin Study</button>
+            </div>
+        </div>
+
+        <!-- Task Selection/Assignment Page -->
+        <div id="page-tasks" class="page">
+            <div class="card">
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 25%;"></div>
+                </div>
+                
+                <span class="condition-badge" id="condition-display"></span>
+                <h2 id="task-header">Review Job Tasks</h2>
+                
+                <div class="instruction-box">
+                    <p id="task-instruction"></p>
+                </div>
+                
+                <div class="task-grid" id="task-list"></div>
+                
+                <button class="button" id="btn-continue-tasks" disabled>Continue</button>
+            </div>
+        </div>
+
+        <!-- Upwork Redirect Page -->
+        <div id="page-upwork" class="page">
+            <div class="card">
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 50%;"></div>
+                </div>
+                
+                <h2>Review Full Job Description</h2>
+                
+                <div class="instruction-box">
+                    <p>Please read the complete job posting on Upwork to understand all requirements and details.</p>
+                </div>
+                
+                <div style="margin: 32px 0;">
+                    <h3 id="selected-task-title" style="margin-bottom: 16px;"></h3>
+                    <a href="#" id="upwork-link" class="upwork-link" target="_blank">
+                        <span>📄</span>
+                        View Full Job Posting on Upwork
+                    </a>
+                </div>
+                
+                <p style="margin-top: 24px; color: var(--text-light);">After reviewing the full job description, click below to continue.</p>
+                
+                <button class="button" id="btn-continue-upwork">I've Reviewed the Job Posting</button>
+            </div>
+        </div>
+
+        <!-- Crafting Activity Page -->
+        <div id="page-crafting" class="page">
+            <div class="card">
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 75%;"></div>
+                </div>
+                
+                <h2 id="crafting-header"></h2>
+                
+                <div class="instruction-box">
+                    <p id="crafting-instruction"></p>
+                </div>
+                
+                <div class="prompt-questions" id="crafting-prompts"></div>
+                
+                <textarea id="crafting-response" placeholder="Type your response here..."></textarea>
+                
+                <button class="button" id="btn-submit-crafting" style="margin-top: 20px;">Submit</button>
+            </div>
+        </div>
+
+        <!-- AI Feedback Page -->
+        <div id="page-ai-feedback" class="page">
+            <div class="card">
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 90%;"></div>
+                </div>
+                
+                <div class="loading" id="ai-loading">
+                    <div class="spinner"></div>
+                    <h3>Analyzing Your Response...</h3>
+                    <p style="color: var(--text-light);">The AI assistant is reviewing your crafting plan</p>
+                </div>
+                
+                <div id="ai-feedback-content" style="display: none;">
+                    <h2>AI Assistant Feedback</h2>
+                    
+                    <div class="ai-feedback">
+                        <h3>💡 Feedback on Your Crafting Plan</h3>
+                        <div class="ai-feedback-content" id="ai-feedback-text"></div>
+                    </div>
+                    
+                    <p style="margin-top: 24px;">Please review the feedback provided by the AI assistant.</p>
+                    
+                    <button class="button" id="btn-continue-ai">Continue to Completion</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Completion Page -->
+        <div id="page-complete" class="page">
+            <div class="card">
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 100%;"></div>
+                </div>
+                
+                <div class="completion-icon">✓</div>
+                <h1 style="text-align: center;">Study Complete!</h1>
+                <p style="text-align: center;">Thank you for your participation in this research study.</p>
+                
+                <div class="code-box">
+                    <div style="font-size: 12px; margin-bottom: 8px; opacity: 0.7;">COMPLETION CODE</div>
+                    <div id="completion-code"></div>
+                </div>
+                
+                <p style="text-align: center; color: var(--text-light);">Please copy this code and return to the survey platform to receive your compensation.</p>
+                
+                <div style="text-align: center; margin-top: 32px;">
+                    <button class="button" id="btn-download-data">Download My Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample Upwork tasks
+        const tasks = [
+            {
+                id: 1,
+                title: "Social Media Content Strategy & Management",
+                description: "Develop and execute a comprehensive social media strategy for a growing e-commerce brand. Create engaging content, manage posting schedule, and analyze performance metrics.",
+                budget: "$800-$1200",
+                duration: "3 months",
+                skills: "Social Media Marketing, Content Strategy",
+                url: "https://www.upwork.com/freelance-jobs/apply/Social-Media-Content-Strategy-Management_~021234567890123456789/"
+            },
+            {
+                id: 2,
+                title: "Data Analysis & Visualization Dashboard",
+                description: "Build interactive dashboards to visualize customer analytics data. Clean, process, and analyze large datasets to provide actionable insights for business decisions.",
+                budget: "$1500-$2500",
+                duration: "2 months",
+                skills: "Python, Data Visualization, SQL",
+                url: "https://www.upwork.com/freelance-jobs/apply/Data-Analysis-Visualization-Dashboard_~021234567890123456789/"
+            },
+            {
+                id: 3,
+                title: "Mobile App UI/UX Design Overhaul",
+                description: "Redesign the user interface and experience for a fitness tracking mobile app. Conduct user research, create wireframes, and deliver high-fidelity mockups.",
+                budget: "$2000-$3000",
+                duration: "6 weeks",
+                skills: "UI/UX Design, Figma, Mobile Design",
+                url: "https://www.upwork.com/freelance-jobs/apply/Mobile-App-UI-UX-Design-Overhaul_~021234567890123456789/"
+            }
+        ];
+
+        // State management
+        let state = {
+            condition: null,
+            participantId: generateId(),
+            selectedTask: null,
+            craftingResponse: '',
+            aiFeedback: '',
+            timestamps: {
+                start: Date.now()
+            }
+        };
+
+        // Generate random ID
+        function generateId() {
+            return 'P' + Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+        }
+
+        // Randomly assign condition (1-4)
+        function assignCondition() {
+            return Math.floor(Math.random() * 4) + 1;
+        }
+
+        // Initialize experiment
+        function init() {
+            state.condition = assignCondition();
+            console.log('Assigned to Condition:', state.condition);
+            
+            // Setup event listeners
+            document.getElementById('consent-check').addEventListener('change', function(e) {
+                document.getElementById('btn-start').disabled = !e.target.checked;
+            });
+            
+            document.getElementById('btn-start').addEventListener('click', startExperiment);
+            document.getElementById('btn-continue-tasks').addEventListener('click', continueFromTasks);
+            document.getElementById('btn-continue-upwork').addEventListener('click', continueFromUpwork);
+            document.getElementById('btn-submit-crafting').addEventListener('click', submitCrafting);
+            document.getElementById('btn-continue-ai').addEventListener('click', completeExperiment);
+            document.getElementById('btn-download-data').addEventListener('click', downloadData);
+        }
+
+        function startExperiment() {
+            state.timestamps.tasksStart = Date.now();
+            showPage('page-tasks');
+            setupTaskPage();
+        }
+
+        function setupTaskPage() {
+            const condition = state.condition;
+            const isHighApproach = (condition === 1 || condition === 2);
+            
+            // Update UI based on condition
+            document.getElementById('condition-display').textContent = `Condition ${condition}`;
+            
+            if (isHighApproach) {
+                // High Approach: Select MORE interesting task
+                document.getElementById('task-instruction').textContent = 
+                    'Please review these three tasks and SELECT the one that is MORE INTERESTING to you.';
+                
+                renderTasksForSelection();
+            } else {
+                // Low Approach: Assigned LESS interesting task
+                document.getElementById('task-instruction').textContent = 
+                    'Please review these three tasks. You will be ASSIGNED one of the LESS INTERESTING tasks.';
+                
+                renderTasksForAssignment();
+            }
+        }
+
+        function renderTasksForSelection() {
+            const taskList = document.getElementById('task-list');
+            taskList.innerHTML = '';
+            
+            tasks.forEach(task => {
+                const taskCard = document.createElement('div');
+                taskCard.className = 'task-card';
+                taskCard.innerHTML = `
+                    <input type="radio" name="task" value="${task.id}" id="task-${task.id}">
+                    <div class="task-title">${task.title}</div>
+                    <div class="task-description">${task.description}</div>
+                    <div class="task-meta">
+                        <span>💰 ${task.budget}</span>
+                        <span>⏱️ ${task.duration}</span>
+                    </div>
+                `;
+                
+                taskCard.addEventListener('click', function() {
+                    document.getElementById(`task-${task.id}`).checked = true;
+                    document.querySelectorAll('.task-card').forEach(card => {
+                        card.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    state.selectedTask = task;
+                    document.getElementById('btn-continue-tasks').disabled = false;
+                });
+                
+                taskList.appendChild(taskCard);
+            });
+        }
+
+        function renderTasksForAssignment() {
+            const taskList = document.getElementById('task-list');
+            taskList.innerHTML = '';
+            
+            // Show all tasks but auto-assign one after viewing
+            tasks.forEach(task => {
+                const taskCard = document.createElement('div');
+                taskCard.className = 'task-card';
+                taskCard.innerHTML = `
+                    <div class="task-title">${task.title}</div>
+                    <div class="task-description">${task.description}</div>
+                    <div class="task-meta">
+                        <span>💰 ${task.budget}</span>
+                        <span>⏱️ ${task.duration}</span>
+                    </div>
+                `;
+                taskList.appendChild(taskCard);
+            });
+            
+            // Auto-assign a random "less interesting" task after brief delay
+            setTimeout(() => {
+                const assignedIndex = Math.floor(Math.random() * tasks.length);
+                state.selectedTask = tasks[assignedIndex];
+                
+                const taskCards = taskList.querySelectorAll('.task-card');
+                taskCards[assignedIndex].classList.add('assigned');
+                
+                const assignNotice = document.createElement('div');
+                assignNotice.className = 'instruction-box';
+                assignNotice.style.background = '#fffbeb';
+                assignNotice.style.borderColor = '#f59e0b';
+                assignNotice.innerHTML = `<p>✓ You have been assigned: <strong>${state.selectedTask.title}</strong></p>`;
+                
+                document.getElementById('task-list').parentNode.insertBefore(
+                    assignNotice, 
+                    document.getElementById('btn-continue-tasks')
+                );
+                
+                document.getElementById('btn-continue-tasks').disabled = false;
+            }, 1500);
+        }
+
+        function continueFromTasks() {
+            state.timestamps.upworkStart = Date.now();
+            showPage('page-upwork');
+            
+            document.getElementById('selected-task-title').textContent = state.selectedTask.title;
+            document.getElementById('upwork-link').href = state.selectedTask.url;
+        }
+
+        function continueFromUpwork() {
+            state.timestamps.craftingStart = Date.now();
+            showPage('page-crafting');
+            setupCraftingPage();
+        }
+
+        function setupCraftingPage() {
+            const condition = state.condition;
+            const isHighAvoidance = (condition === 1 || condition === 3);
+            
+            if (isHighAvoidance) {
+                // High Avoidance: Identify hindering factors
+                document.getElementById('crafting-header').textContent = 'Identify Hindering Factors';
+                document.getElementById('crafting-instruction').textContent = 
+                    "You've selected to AVOID this task. Now identify and explain the factors that would HINDER your ability to execute this project successfully.";
+                
+                document.getElementById('crafting-prompts').innerHTML = `
+                    <strong>Consider the following:</strong>
+                    <ul>
+                        <li>What obstacles would prevent your success on this project?</li>
+                        <li>What skills or resources are you lacking?</li>
+                        <li>What aspects of this task seem most challenging or problematic?</li>
+                        <li>What barriers might you face in completing this work effectively?</li>
+                    </ul>
+                `;
+            } else {
+                // Low Avoidance: Create execution plan
+                document.getElementById('crafting-header').textContent = 'Create Your Initial Execution Plan';
+                document.getElementById('crafting-instruction').textContent = 
+                    "Now that you've reviewed the job, create a detailed plan for how you would execute this project successfully.";
+                
+                document.getElementById('crafting-prompts').innerHTML = `
+                    <strong>Consider the following:</strong>
+                    <ul>
+                        <li>What steps would you take to complete this project?</li>
+                        <li>What resources and tools would you need?</li>
+                        <li>How would you approach key challenges?</li>
+                        <li>What would your timeline and milestones look like?</li>
+                    </ul>
+                `;
+            }
+        }
+
+        async function submitCrafting() {
+            const response = document.getElementById('crafting-response').value.trim();
+            
+            if (response.length < 50) {
+                alert('Please provide a more detailed response (at least 50 characters).');
+                return;
+            }
+            
+            state.craftingResponse = response;
+            state.timestamps.craftingEnd = Date.now();
+            
+            const condition = state.condition;
+            const needsAI = (condition === 1 || condition === 2 || condition === 3);
+            
+            if (needsAI) {
+                // Conditions 1, 2, 3: Show AI feedback
+                showPage('page-ai-feedback');
+                await getAIFeedback();
+            } else {
+                // Condition 4: Skip AI, go to completion
+                completeExperiment();
+            }
+        }
+
+        async function getAIFeedback() {
+            const isHighAvoidance = (state.condition === 1 || state.condition === 3);
+            const taskType = isHighAvoidance ? 'hindering factors' : 'execution plan';
+            
+            const systemPrompt = `You are an AI assistant providing constructive feedback on job crafting plans. The person has written about ${taskType} for a freelance job: "${state.selectedTask.title}". Provide helpful, specific, and encouraging feedback in 3-4 paragraphs.`;
+            
+            try {
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-20250514',
+                        max_tokens: 1000,
+                        system: systemPrompt,
+                        messages: [{
+                            role: 'user',
+                            content: `Here is the person's ${taskType}:\n\n${state.craftingResponse}\n\nPlease provide constructive feedback.`
+                        }]
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.content && data.content[0] && data.content[0].text) {
+                    state.aiFeedback = data.content[0].text;
+                    displayAIFeedback(state.aiFeedback);
+                } else {
+                    // Fallback feedback if API fails
+                    const fallbackFeedback = generateFallbackFeedback(isHighAvoidance);
+                    state.aiFeedback = fallbackFeedback;
+                    displayAIFeedback(fallbackFeedback);
+                }
+            } catch (error) {
+                console.error('AI API Error:', error);
+                const fallbackFeedback = generateFallbackFeedback(isHighAvoidance);
+                state.aiFeedback = fallbackFeedback;
+                displayAIFeedback(fallbackFeedback);
+            }
+        }
+
+        function generateFallbackFeedback(isHighAvoidance) {
+            if (isHighAvoidance) {
+                return `Thank you for identifying the hindering factors. Your analysis shows good self-awareness about potential challenges.
+
+The obstacles you've identified are realistic concerns that many freelancers face. Recognizing these barriers upfront is an important first step in addressing them effectively.
+
+Consider how you might mitigate some of these challenges through skill development, seeking mentorship, or adjusting your approach. Even tasks that initially seem daunting can become manageable with proper preparation.
+
+Remember that identifying limitations isn't about avoiding growth—it's about strategic planning and knowing where to focus your development efforts.`;
+            } else {
+                return `Your execution plan demonstrates thoughtful consideration of the project requirements. You've outlined a structured approach that addresses key aspects of the work.
+
+The steps you've identified show good understanding of what the project entails. Consider how you might prioritize these tasks and build in checkpoints to ensure you're meeting expectations.
+
+Think about potential challenges that might arise and how you'd adapt your plan accordingly. Flexibility and problem-solving are crucial for successful project execution.
+
+Overall, this is a solid foundation for approaching the project. With refinement and attention to detail, this plan could serve as an effective roadmap for completion.`;
+            }
+        }
+
+        function displayAIFeedback(feedback) {
+            document.getElementById('ai-loading').style.display = 'none';
+            document.getElementById('ai-feedback-content').style.display = 'block';
+            document.getElementById('ai-feedback-text').textContent = feedback;
+            state.timestamps.aiFeedbackReceived = Date.now();
+        }
+
+        function completeExperiment() {
+            state.timestamps.complete = Date.now();
+            showPage('page-complete');
+            
+            const completionCode = generateCompletionCode();
+            document.getElementById('completion-code').textContent = completionCode;
+            state.completionCode = completionCode;
+        }
+
+        function generateCompletionCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 8; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        function downloadData() {
+            const dataStr = JSON.stringify(state, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `participant_${state.participantId}_data.json`;
+            link.click();
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Initialize on load
+        init();
+    </script>
+</body>
+</html>
